@@ -25,10 +25,7 @@ volatile int time1ms ;
 void systick_init(void)
 {
     RCC_ClocksTypeDef RCC_Clocks;
-	
-    /* SystTick configuration: an interrupt every 1ms */
     RCC_GetClocksFreq(&RCC_Clocks);
     SysTick_Config(RCC_Clocks.HCLK_Frequency / 1000);
-    /* Configure Systick clock source as HCLK */
     SysTick_CLKSourceConfig(SysTick_CLKSource_HCLK);
 }

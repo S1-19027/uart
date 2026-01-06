@@ -135,6 +135,25 @@ void PendSV_Handler(void)
 {
 }
 
+extern volatile u16 RecvTimeOver;
+extern volatile u16 RXPos;
+extern volatile u16 TimeoutFlag;
+
+void SysTick_Handler(void)
+{
+    if (RecvTimeOver > 0)
+    {
+        RecvTimeOver--;
+    }
+    
+    // ????????,??????????
+    // if (RecvTimeOver == 0 && RXPos > 0)
+    // {
+    //     TimeoutFlag = 1;
+    //     RXPos = 0;
+    // }
+}
+
 
 /******************************************************************************/
 /*            STM32F10x Peripherals Interrupt Handlers                        */

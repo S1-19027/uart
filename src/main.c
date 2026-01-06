@@ -45,10 +45,10 @@ TIM_OCInitTypeDef TIM_OCInitStructure;
 //#define _EXP_UART_	//ok
 //#define _EXP_LCD_		//OK
 //#define _EXP_SPI_  //OK
-//#define _EXP_AIAO_  //AI OK£¬ AO not supported by 103VB
+//#define _EXP_AIAO_  //AI OK?? AO not supported by 103VB
 //#define _EXP_COUNTER_  /OK
 //#define _EXP_IIC_		 //OK
-//#define _EXP_PWM_		 //Õı¼«Êä³öOK£¬¸º¼«Ã»ÓĞ¡£ÁíÍâÎŞ·¨Âú×ãÍ¬Ê±Èı¸öÍ¨µÀ£¬remapÓĞÎÊÌâ
+//#define _EXP_PWM_		 //???????OK??????û?????????????????????????remap??????
 //#define _EXP_7SEG_		 //OK
 
 void BoardInit()
@@ -81,25 +81,25 @@ LED_Init();
   
   //KEY_Configuration(); // ?????????
 
-//Ö¸Ê¾µÆ--------
-//	LED_Configuration();//Ö¸Ê¾µÆÅäÖÃ£¬±¾ÀıÎŞÓÃ
+//????--------
+//	LED_Configuration();//???????ã?????????
 	
 	
-//------------¶¨Ê±Æ÷²âÊÔ------------
+//------------?????????------------
 	systick_init();	
 	//tim6_init(1000,72-1);
 	//tim6_start();
-	//PwmOutputInit(); //	TIM1_CH1N×÷ÎªPWMÊä³ö
+	//PwmOutputInit(); //	TIM1_CH1N???PWM???
 	//PWM_Configuration(1000,71);
 	//PWM_test();
 	
-//------------PB6°´¼ü------------	
-//	Count_KEY_Init();  	//ÅäÖÃÒı½ÅÎªÊäÈë
-	//EXTI_test(); 		//Íâ²¿ÖĞ¶Ï²âÊÔ
+//------------PB6????------------	
+//	Count_KEY_Init();  	//?????????????
+	//EXTI_test(); 		//????????
 	// EXITInit();
-	//TIM4_Capture_Init();//ÊäÈëÂö¿í²âÊÔ
+	//TIM4_Capture_Init();//????????????
 
-//------------SPI flash²âÊÔ------------	
+//------------SPI flash????------------	
 	//ENC25Q80_SPI2_Init();
 	//FlashID = SPI_FLASH_ReadDeviceID();	
 	
@@ -126,11 +126,17 @@ LED_Init();
 
     uart1_init();   // ??? UART1(?? GPIO?USART?NVIC ??)
 
+    uint32_t test_counter = 0;
+    uint8_t test_frame[] = {0xAA, 0x55, 0x01, 0x42, 0x00};
+    
     while(1)
-   {
-   RS232_test();    // uart.c ???????
-	}
-  return 1;
+    {
+        RS232_test();
+        
+        test_counter++;
+
+    }
+    return 1;
 
 	
 

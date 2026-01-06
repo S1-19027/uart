@@ -47,12 +47,8 @@ void RS232_Configuration(void)
 	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
 	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
 	USART_Init(USART1, &USART_InitStructure);
-	//ʹ��USART
-	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);//��Ϊ��֪��ʲôʱ��������Բ����жϵķ�ʽ
-	USART_ITConfig(USART1, USART_IT_TC, ENABLE);//�����жϣ����ݷ��͵��������٣����Բ��������ķ�ʽ
-	USART_ClearITPendingBit(USART1, USART_IT_TC);//����ж�TCλ
 	USART_Cmd(USART1, ENABLE);
-	
+	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
 }
 
 void NVIC_Configuration(void)
@@ -99,10 +95,10 @@ volatile uint8_t FrameFlag = 0;
 volatile u16 RecvTimeOver=0;  // 超时计数器，10ms为单位
 volatile u16 TimeoutFlag = 0; // 超时标志
 u16 SendPos,SendBufLen;
-uint16_t TxPos = 0;
-uint16_t TxLen = 0;
 uint8_t tx_reply[4]={0};
 volatile uint8_t *TxBuf;   // 指向待发送数据
+volatile uint16_t TxPos = 0;
+volatile uint16_t TxLen = 0;
 
 typedef enum
 {
@@ -119,24 +115,9 @@ volatile uint8_t data_cnt = 0;
 volatile uint8_t crc_calc = 0;
 volatile uint8_t rx_crc = 0;
 volatile uint8_t frame_ok = 0;
-void USART1_SendFrame(uint8_t *buf, uint16_t len)
-{
-    TxBuf = buf;      // 保存指针
-    TxLen = len;
-    TxPos = 0;
-    USART_ITConfig(USART1, USART_IT_TXE, ENABLE);
-}
-
-void USART1_SendByte(uint8_t data)
-{
-    USART_SendData(USART1, data);
-    while (USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET);
-}
-
-
 uint8_t CRC8_Calc(uint8_t *buf, uint8_t len)
 {
-    uint8_t crc = 0x00;
+    uint8_t crc = 0xFF;
     for (uint8_t i = 0; i < len; i++)
     {
         crc ^= buf[i];
@@ -148,10 +129,16 @@ uint8_t CRC8_Calc(uint8_t *buf, uint8_t len)
                 crc <<= 1;
         }
     }
-		USART1_SendByte('B');
     return crc;
 }
-
+static inline void UART_ResetRxState(void)
+{
+    uart_state = UART_WAIT_HEAD1;
+    RXPos = 0;
+    data_len = 0;
+    data_cnt = 0;
+    RecvTimeOver = 0;
+}
 void USART1_IRQHandler(void)  
 {
 		//if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)  //�����ж�
@@ -175,18 +162,17 @@ void USART1_IRQHandler(void)
 					//��������
 			//	UART1->DR = data ;
 		//}
-			    /* ????:TXE(?????) */
+			    /* 处理:TXE(发送空) */
     if (USART_GetITStatus(USART1, USART_IT_TXE) != RESET)
-    {USART_ClearITPendingBit(USART1, USART_IT_TC);  
+    {
+        USART_ClearITPendingBit(USART1, USART_IT_TXE);
         if (TxPos < TxLen)
-        {USART1_SendByte('C');
-            //USART_SendData(USART1, USART_Txbuf[TxPos++]);
-					USART_SendData(USART1, TxBuf[TxPos++]);
-
+        {
+            USART_SendData(USART1, TxBuf[TxPos++]);
         }
         else
         {
-            USART_ITConfig(USART1, USART_IT_TXE, DISABLE); // ? ??????
+            USART_ITConfig(USART1, USART_IT_TXE, DISABLE);
         }
     }
 		    // ??
@@ -266,6 +252,20 @@ void USART1_IRQHandler(void)
     //USART_ITConfig(USART1, USART_IT_TXE, ENABLE); // ????
 //}
 
+void USART1_SendFrame(uint8_t *buf, uint16_t len)
+{
+    TxBuf = buf;      // 保存指针
+    TxLen = len;
+    TxPos = 0;
+    USART_ITConfig(USART1, USART_IT_TXE, ENABLE);
+}
+
+void USART1_SendByte(uint8_t data)
+{
+    USART_SendData(USART1, data);
+    while (USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET);
+}
+
 
 
 void RS232_test(void)
@@ -278,7 +278,7 @@ void RS232_test(void)
 		}
 		
 		if ( FrameFlag != 0 )
-		{USART1_SendByte( 'A');
+		{
 					
             // 计算数据部分的和
             uint8_t sum = 0;
@@ -291,7 +291,6 @@ void RS232_test(void)
             tx_reply[2] = sum;
             tx_reply[3] = CRC8_Calc(tx_reply, 3);
 						
-            // 发送回复帧
             USART1_SendFrame(tx_reply, 4);
 
             // 显示数据到数码管
@@ -305,7 +304,7 @@ void RS232_test(void)
                 // 双字节显示
             //    DisplayTwoDigits(USART_Rxbuf[3], USART_Rxbuf[4]);
            // }
-				FrameFlag = 0;
+FrameFlag = 0;
             RXPos = 0; // 重置接收位置
 	//	}
 	}
