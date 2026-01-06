@@ -1,6 +1,8 @@
 //systick.c
 #include "stm32f10x.h"                  // Device header
 #include "stm32f10x_dma.h"
+extern volatile u16 RecvTimeOver;
+extern volatile u16 RXPos;
 
 int TimeSecond = 0;
 int Time1msConunt = 0  ;
@@ -14,15 +16,11 @@ void time_handle()
 			Time1msConunt -= 1000;
 			TimeSecond ++ ;
 		}
-}
 
-volatile int time1ms ;
-void SysTick_Handler(void)
-{
-  /* Update the LocalTime by adding SYSTEMTICK_PERIOD_MS each SysTick interrupt */
-	time_handle();
- 
 }
+volatile uint32_t tickCount = 0;
+volatile int time1ms ;
+
 
 void systick_init(void)
 {

@@ -1,4 +1,5 @@
 .\obj\uart.o: ..\src\UART.c
+.\obj\uart.o: ..\src\UART.H
 .\obj\uart.o: ..\..\Libraries\CMSIS\Core\CM3\stm32f10x.h
 .\obj\uart.o: ..\..\Libraries\CMSIS\Core\CM3\core_cm3.h
 .\obj\uart.o: D:\MDK\ARM\ARMCC\Bin\..\include\stdint.h
@@ -11,3 +12,4 @@
 .\obj\uart.o: ..\..\Libraries\STM32F10x_StdPeriph_Driver\inc\misc.h
 .\obj\uart.o: ..\..\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_usart.h
 .\obj\uart.o: D:\MDK\ARM\ARMCC\Bin\..\include\stdio.h
+.\obj\uart.o: D:\MDK\ARM\ARMCC\Bin\..\include\string.h

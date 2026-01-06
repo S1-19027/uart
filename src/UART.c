@@ -1,28 +1,33 @@
 /***********************************************************************
-ÎÄ¼şÃû³Æ£ºLED.C
-¹¦    ÄÜ£ºled  IO³õÊ¼»¯
-±àĞ´Ê±¼ä£º2013.4.25
-±à Ğ´ ÈË£º
-×¢    Òâ£º
+ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Æ£ï¿½LED.C
+ï¿½ï¿½    ï¿½Ü£ï¿½led  IOï¿½ï¿½Ê¼ï¿½ï¿½
+ï¿½ï¿½Ğ´Ê±ï¿½ä£º2013.4.25
+ï¿½ï¿½ Ğ´ ï¿½Ë£ï¿½
+×¢    ï¿½â£º
 ***********************************************************************/
+#include "UART.H"
+
 #include "stm32f10x.h"
 #include <stm32f10x_usart.h>
 #include "stdio.h"
 #include "stdint.h"
-
+#include <string.h>
 
 void RS232_Configuration(void)
 {
 	GPIO_InitTypeDef GPIO_InitStructure;
  	USART_InitTypeDef USART_InitStructure; 
-	//Òı½ÅÊ±ÖÓ
+	//ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½,
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
-	//´®¿ÚÊ±ÖÓ
+	//ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½,USART1ï¿½Ò½ï¿½ï¿½ï¿½APB2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE);
-
+	//ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½Üµï¿½Ê±ï¿½ï¿½
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO,ENABLE);
 
   /*
-  *  USART1_TX -> PA9 , USART1_RX ->	PA10
+  *
+	USART1_TX -> PA9 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½ï¿½Îªï¿½ï¿½ï¿½Ç½ï¿½GIPIOÊ¹ï¿½Ã¶ï¿½ï¿½ï¿½UARTï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½,
+	USART1_RX ->	PA10 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   */				
   GPIO_InitStructure.GPIO_Pin = GPIO_Pin_9;	         
   GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP; 
@@ -31,21 +36,21 @@ void RS232_Configuration(void)
 
   GPIO_InitStructure.GPIO_Pin = GPIO_Pin_10;	        
   GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN_FLOATING;  
-  GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz; 
+  GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz; //È¥ï¿½ï¿½Ò²Ã»ï¿½ï¿½Ïµ
   GPIO_Init(GPIOA, &GPIO_InitStructure);
 	
-		//´®¿Ú1³õÊ¼»¯
-	USART_InitStructure.USART_BaudRate = 115200;
+		//ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ê¼ï¿½ï¿½
+	USART_InitStructure.USART_BaudRate = 9600;
 	USART_InitStructure.USART_WordLength = USART_WordLength_8b;
 	USART_InitStructure.USART_StopBits = USART_StopBits_1;
 	USART_InitStructure.USART_Parity = USART_Parity_No;
 	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
 	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
 	USART_Init(USART1, &USART_InitStructure);
-
-	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
-	USART_ITConfig(USART1, USART_IT_TC, ENABLE);//¿ÕÏĞÖĞ¶Ï
-	USART_ClearITPendingBit(USART1, USART_IT_TC);//Çå³ıÖĞ¶ÏTCÎ»
+	//Ê¹ï¿½ï¿½USART
+	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);//ï¿½ï¿½Îªï¿½ï¿½Öªï¿½ï¿½Ê²Ã´Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ï¿½ï¿½Ğ¶ÏµÄ·ï¿½Ê½
+	USART_ITConfig(USART1, USART_IT_TC, ENABLE);//ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¶Ï£ï¿½ï¿½ï¿½ï¿½İ·ï¿½ï¿½Íµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù£ï¿½ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä·ï¿½Ê½
+	USART_ClearITPendingBit(USART1, USART_IT_TC);//ï¿½ï¿½ï¿½ï¿½Ğ¶ï¿½TCÎ»
 	USART_Cmd(USART1, ENABLE);
 	
 }
@@ -67,7 +72,7 @@ void NVIC_Configuration(void)
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;	
 	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
 	NVIC_Init(&NVIC_InitStructure);
-	//Èç¹û»¹ÓĞÆäËûÖĞ¶Ï£¬°´ÕÕÏÂÃæÀàËÆµÄÔö¼Ó¼´¿É
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¶Ï£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ï¿½ï¿½Ó¼ï¿½ï¿½ï¿½
 //	NVIC_InitStructure.NVIC_IRQChannel = USART3_IRQn;	  
 //	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3;
 //	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;	
@@ -75,68 +80,237 @@ void NVIC_Configuration(void)
 //	NVIC_Init(&NVIC_InitStructure); 
 }
 /***********************************************************************
-º¯ÊıÃû³Æ£ºvoid USART1_IRQHandler(void) 
-¹¦    ÄÜ£ºÍê³ÉSCIµÄÊı¾İµÄ½ÓÊÕ£¬²¢×ö±êÊ¶
-ÊäÈë²ÎÊı£º
-Êä³ö²ÎÊı£º
-±àĞ´Ê±¼ä£º2012.11.22
-±à Ğ´ ÈË£º
-×¢    Òâ  RS485ÓÃµÄÊÇUSART3.
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ£ï¿½void USART1_IRQHandler(void) 
+ï¿½ï¿½    ï¿½Ü£ï¿½ï¿½ï¿½ï¿½SCIï¿½ï¿½ï¿½ï¿½ï¿½İµÄ½ï¿½ï¿½Õ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¶
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ï¿½ï¿½Ğ´Ê±ï¿½ä£º2012.11.22
+ï¿½ï¿½ Ğ´ ï¿½Ë£ï¿½
+×¢    ï¿½ï¿½  RS485ï¿½Ãµï¿½ï¿½ï¿½USART3.
 ***********************************************************************/
 
 
 u8 RS232InData;
-#define USART_BUF_LEN  			200  	//¶¨Òå×î´ó½ÓÊÕ×Ö½ÚÊı 200
-u8 USART_Rxbuf[USART_BUF_LEN];     //½ÓÊÕ»º³å,×î´óUSART_REC_LEN¸ö×Ö½Ú.
-u8 USART_Txbuf[USART_BUF_LEN];     //½ÓÊÕ»º³å,×î´óUSART_REC_LEN¸ö×Ö½Ú.
-u16 RXPos=0;
-u16 FrameFlag = 0;
-u16 RecvTimeOver=10;
+#define USART_BUF_LEN  			200  	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½ 200
+u8 USART_Rxbuf[USART_BUF_LEN];     //ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½USART_BUF_LENï¿½ï¿½ï¿½Ö½ï¿½.
+u8 USART_Txbuf[USART_BUF_LEN];     //ï¿½ï¿½ï¿½Í»ï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½USART_BUF_LENï¿½ï¿½ï¿½Ö½ï¿½.
+volatile u16 RXPos=0;
+volatile uint8_t FrameFlag = 0;
+volatile u16 RecvTimeOver=0;  // è¶…æ—¶è®¡æ•°å™¨ï¼Œ10msä¸ºå•ä½
+volatile u16 TimeoutFlag = 0; // è¶…æ—¶æ ‡å¿—
 u16 SendPos,SendBufLen;
+uint16_t TxPos = 0;
+uint16_t TxLen = 0;
+uint8_t tx_reply[4]={0};
+volatile uint8_t *TxBuf;   // æŒ‡å‘å¾…å‘é€æ•°æ®
+
+typedef enum
+{
+    UART_WAIT_HEAD1,
+    UART_WAIT_HEAD2,
+    UART_WAIT_LEN,
+    UART_WAIT_DATA,
+    UART_WAIT_CRC
+} UART_State_t;
+
+volatile UART_State_t uart_state = UART_WAIT_HEAD1;
+volatile uint8_t data_len = 0;
+volatile uint8_t data_cnt = 0;
+volatile uint8_t crc_calc = 0;
+volatile uint8_t rx_crc = 0;
+volatile uint8_t frame_ok = 0;
+void USART1_SendFrame(uint8_t *buf, uint16_t len)
+{
+    TxBuf = buf;      // ä¿å­˜æŒ‡é’ˆ
+    TxLen = len;
+    TxPos = 0;
+    USART_ITConfig(USART1, USART_IT_TXE, ENABLE);
+}
+
+void USART1_SendByte(uint8_t data)
+{
+    USART_SendData(USART1, data);
+    while (USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET);
+}
+
+
+uint8_t CRC8_Calc(uint8_t *buf, uint8_t len)
+{
+    uint8_t crc = 0x00;
+    for (uint8_t i = 0; i < len; i++)
+    {
+        crc ^= buf[i];
+        for (uint8_t j = 0; j < 8; j++)
+        {
+            if (crc & 0x80)
+                crc = (crc << 1) ^ 0x07;
+            else
+                crc <<= 1;
+        }
+    }
+		USART1_SendByte('B');
+    return crc;
+}
 
 void USART1_IRQHandler(void)  
 {
-		if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)  //½ÓÊÕÖĞ¶Ï(
-		{
-			if(RXPos<=USART_BUF_LEN)//»º³åÇøÎ´Âú
-			{
-				USART_Rxbuf[RXPos]=USART_ReceiveData(USART1);//(USART1->DR);	//¶ÁÈ¡½ÓÊÕµ½µÄÊı¾İ ;
-				RXPos++;
-			}
-			RecvTimeOver = 10 ;  //Ã¿´Î½ÓÊÕµ½Êı¾İ£¬³¬Ê±¼ì²âÊ±¼ä10ms
-    } 	
+		//if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)  //ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¶ï¿½
+		//{
+		//	if(RXPos<=USART_BUF_LEN)//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½
+		///	{
+				//USART_Rxbuf[RXPos]=USART_ReceiveData(USART1);//(USART1->DR);	//ï¿½ï¿½È¡ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ;
+				//RXPos++;
+			//}
+			//RecvTimeOver = 10 ;  //Ã¿ï¿½Î½ï¿½ï¿½Õµï¿½ï¿½ï¿½ï¿½İ£ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ê±ï¿½ï¿½10ms
+    //} 	
 		
-		if (USART_GetITStatus(USART1, USART_IT_TC) != RESET) 
-		{
-				USART_ClearITPendingBit(USART1, USART_IT_TC);           /* Clear the USART transmit interrupt       */
-			  if ( SendPos < SendBufLen )
-				{
-					USART_SendData(USART1,USART_Txbuf[SendPos]);
-					SendPos ++ ;
-				}
-					//·¢ËÍÊı¾İ
-				//UART1->DR = data ;
-		}	
+	//	if (USART_GetITStatus(USART1, USART_IT_TC) != RESET) 
+	//	{
+		//		USART_ClearITPendingBit(USART1, USART_IT_TC);           /* Clear the USART transmit interrupt       */
+			//  if ( SendPos < SendBufLen )
+			//	{
+			//		USART_SendData(USART1,USART_Txbuf[SendPos]);
+			//		SendPos ++ ;
+				//}
+					//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+			//	UART1->DR = data ;
+		//}
+			    /* ????:TXE(?????) */
+    if (USART_GetITStatus(USART1, USART_IT_TXE) != RESET)
+    {USART_ClearITPendingBit(USART1, USART_IT_TC);  
+        if (TxPos < TxLen)
+        {USART1_SendByte('C');
+            //USART_SendData(USART1, USART_Txbuf[TxPos++]);
+					USART_SendData(USART1, TxBuf[TxPos++]);
+
+        }
+        else
+        {
+            USART_ITConfig(USART1, USART_IT_TXE, DISABLE); // ? ??????
+        }
+    }
+		    // ??
+		 if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
+		  {
+		      uint8_t ch = USART_ReceiveData(USART1);
+		 	
+		      // æ¯æ¬¡æ”¶åˆ°æ•°æ®éƒ½é‡ç½®è¶…æ—¶è®¡æ•°å™¨
+		      RecvTimeOver = 10;
+		      
+		      switch (uart_state)
+		      {
+		      case UART_WAIT_HEAD1:
+		          if (ch == 0xAA)
+		          {
+		              RXPos = 0;
+		              USART_Rxbuf[RXPos++] = ch;
+		              uart_state = UART_WAIT_HEAD2;
+		          }
+		          break;
+
+		      case UART_WAIT_HEAD2:
+		          if (ch == 0x55)
+		          {
+		              USART_Rxbuf[RXPos++] = ch;
+		              uart_state = UART_WAIT_LEN;
+		          }
+		          else
+		          {
+		              uart_state = UART_WAIT_HEAD1;
+		          }
+		          break;
+
+		      case UART_WAIT_LEN:
+		          if (ch >= 1 && ch <= 4)
+		          {
+		              data_len = ch;
+		              data_cnt = 0;
+		              USART_Rxbuf[RXPos++] = ch;
+		              uart_state = UART_WAIT_DATA;
+		          }
+		          else
+		          {
+		              uart_state = UART_WAIT_HEAD1;
+		          }
+		          break;
+
+		      case UART_WAIT_DATA:
+		          if (RXPos < USART_BUF_LEN)
+		              USART_Rxbuf[RXPos++] = ch;
+		          data_cnt++;
+		          if (data_cnt >= data_len)
+		              uart_state = UART_WAIT_CRC;
+		          break;
+
+		      case UART_WAIT_CRC:
+		          rx_crc = ch;
+		          if (CRC8_Calc(USART_Rxbuf, RXPos) == rx_crc)
+		              FrameFlag = 1; // å¸§æ¥æ”¶å®Œæˆ
+		          uart_state = UART_WAIT_HEAD1;
+		          break;
+		      }
+			 
+		 	USART_ClearITPendingBit(USART1, USART_IT_RXNE);
+		  }
+
+   
+
 }
 
 
-void RS232_test()
+//void USART1_SendFrame(uint8_t *buf, uint16_t len)
+//{
+  //  memcpy(USART_Txbuf, buf, len);
+   // TxLen = len;
+    //TxPos = 0;
+    //USART_ITConfig(USART1, USART_IT_TXE, ENABLE); // ????
+//}
+
+
+
+void RS232_test(void)
 {
-		if ( FrameFlag != 0 )
+		// å¤„ç†è¶…æ—¶æ ‡å¿—
+		if (TimeoutFlag != 0)
 		{
-				//¶Ô½ÓÊÕµ½µÄÊı¾İ½øĞĞ´¦Àí
-				//¿ÉÒÔ¶¨Òå·¢ËÍÊı¾İÖ¡£¬²¢Æô¶¯·¢ËÍ¡£Èç¹û³õÊ¼»¯µÄÊ±ºò¿ªÆôUSART_IT_TCÖĞ¶Ï£¬ÔòÃ»·¢ËÍÒ»¸ö×Ö½Ú½øÈëÖĞ¶ÏÒ»´Î
-				//Í¨¹ı½øÈëÖĞ¶ÏµÄ¼ÆÊıÆ÷£¬È·¶¨¸Ã·¢ËÍ·¢ËÍÖ¡ÖĞµÄÄÄ¸ö×Ö½Ú£¬Ö±µ½·¢ÍêÎªÖ¹
-				FrameFlag = 0 ;
+			TimeoutFlag = 0;
+			// å¯ä»¥åœ¨è¿™é‡Œæ·»åŠ è¶…æ—¶å¤„ç†é€»è¾‘ï¼Œå¦‚å‘é€é”™è¯¯å“åº”ç­‰
 		}
 		
-		
-	
+		if ( FrameFlag != 0 )
+		{USART1_SendByte( 'A');
+					
+            // è®¡ç®—æ•°æ®éƒ¨åˆ†çš„å’Œ
+            uint8_t sum = 0;
+            for (uint8_t i = 0; i < data_len; i++)
+                sum += USART_Rxbuf[3 + i]; // æ•°æ®éƒ¨åˆ†ä»ç¬¬4ä¸ªå­—èŠ‚å¼€å§‹
 
+            // æ„é€ å›å¤å¸§
+            tx_reply[0] = 0xAA;
+            tx_reply[1] = 0x40;
+            tx_reply[2] = sum;
+            tx_reply[3] = CRC8_Calc(tx_reply, 3);
+						
+            // å‘é€å›å¤å¸§
+            USART1_SendFrame(tx_reply, 4);
+
+            // æ˜¾ç¤ºæ•°æ®åˆ°æ•°ç ç®¡
+  //          if (data_len == 1)
+    //        {
+       //         // å•å­—èŠ‚æ˜¾ç¤º
+              //  DisplaySingleDigit(USART_Rxbuf[3]);
+        //    }
+         //   else if (data_len == 2)
+          //  {
+                // åŒå­—èŠ‚æ˜¾ç¤º
+            //    DisplayTwoDigits(USART_Rxbuf[3], USART_Rxbuf[4]);
+           // }
+				FrameFlag = 0;
+            RXPos = 0; // é‡ç½®æ¥æ”¶ä½ç½®
+	//	}
+	}
 }
-
-
-void uart1_init()	
+void uart1_init(void)	
 {
 		RS232_Configuration();		
 	NVIC_Configuration();

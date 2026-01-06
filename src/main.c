@@ -25,6 +25,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f10x.h"
 #include "LED.h"
+#include "UART.h"
 #include "key.h"
 #include "sys.h"
 #include "EXTI.h"
@@ -37,8 +38,7 @@ TIM_ICInitTypeDef  TIM_ICInitStructure;
 TIM_OCInitTypeDef TIM_OCInitStructure;
 
 /* Private function prototypes -----------------------------------------------*/
-void RCC_Configuration(void);
-
+  
 //#define _Exp_LED_  //ok
 #define _Exp_KEY_	//ok
 //#define _EXP_BEEP_	//ok
@@ -57,18 +57,26 @@ void BoardInit()
 	SystemInit();
 
 }
+extern volatile uint8_t data_len;
+extern volatile uint16_t RXPos;
+extern volatile uint8_t FrameFlag;
 extern int key_pressed;
+extern uint8_t USART_Rxbuf[];
+
 int FlashID;
 u8 SPIFlashStatus;
 u8 FlashBuf[256] ;
+uint8_t tx_frame[] = "UART FRAME OK\r\n";
+
+
 int main(void)
-{
+{ 
 	//int i ;
 	BoardInit();
 	//for (i = 0 ; i < 256 ; i++) FlashBuf[i] = i;
 //	
 	 
-//LED_Configuration();
+LED_Configuration();
 LED_Init();
   
   //KEY_Configuration(); // ?????????
@@ -78,7 +86,7 @@ LED_Init();
 	
 	
 //------------定时器测试------------
-	//systick_init();	
+	systick_init();	
 	//tim6_init(1000,72-1);
 	//tim6_start();
 	//PwmOutputInit(); //	TIM1_CH1N作为PWM输出
@@ -88,7 +96,7 @@ LED_Init();
 //------------PB6按键------------	
 //	Count_KEY_Init();  	//配置引脚为输入
 	//EXTI_test(); 		//外部中断测试
-	 EXITInit();
+	// EXITInit();
 	//TIM4_Capture_Init();//输入脉宽测试
 
 //------------SPI flash测试------------	
@@ -104,23 +112,30 @@ LED_Init();
 	//ProgramPage(0,FlashBuf) ;
 	//ReadPage(0,FlashBuf) ;
 
-while(1)
-{
-    if(key_pressed != -1)
-    {
-        Update_Number(key_pressed);
-        key_pressed = -1;
-    }
+       // RS232_test();    // uart.c ???????
+	//		  USART1_SendByte('A');   // MCU ???
+		//	USART1_SendFrame(tx_frame, sizeof(tx_frame) - 1);
+//       for(int i=0;i<10000;i++);
+	//		  if (FrameFlag)
+    //   {
+      //     FrameFlag = 0;
+            
+        //   RXPos = 0;
+        //}
 
-			Refresh_Display();
-		delay_ms2(5);
-}
 
+    uart1_init();   // ??? UART1(?? GPIO?USART?NVIC ??)
+
+    while(1)
+   {
+   RS232_test();    // uart.c ???????
+	}
   return 1;
 
 	
 
 }
+
 
 
 

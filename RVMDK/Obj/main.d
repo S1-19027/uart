@@ -10,6 +10,7 @@
 .\obj\main.o: ..\..\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_tim.h
 .\obj\main.o: ..\..\Libraries\STM32F10x_StdPeriph_Driver\inc\misc.h
 .\obj\main.o: ..\src\LED.h
+.\obj\main.o: ..\src\UART.h
 .\obj\main.o: ..\src\key.h
 .\obj\main.o: ..\src\sys.h
 .\obj\main.o: ..\inc\EXTI.h

@@ -200,6 +200,7 @@ void TIM3_IRQHandler(void)
 /**
   * @}
   */ 
+
 volatile int key_pressed = -1;
 int stable_key = -1;
 void EXTI0_IRQHandler(void)
@@ -282,5 +283,6 @@ void EXTI3_IRQHandler(void)
 
     }
 }
+
 
 /******************* (C) COPYRIGHT 2009 STMicroelectronics *****END OF FILE****/

@@ -278,10 +278,6 @@ void EXITInit(void)
 
 
 
-
-
-
-
 void EXTI_test()
 {
 

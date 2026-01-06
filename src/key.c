@@ -52,31 +52,7 @@ int KEY_read(void)
     uint8_t key_3 = 1;
     uint8_t key_4 = 1;
 
-    // ????? (ROW_1=0, ROW_2,3,4=1)
-    GPIO_ResetBits(ROW_PORT, ROW_1);
-    GPIO_SetBits(ROW_PORT, ROW_2 | ROW_3 | ROW_4);
-    
-    key_1 = GPIO_ReadInputDataBit(COL_PORT, COL_1);
-    key_2 = GPIO_ReadInputDataBit(COL_PORT, COL_2);
-    key_3 = GPIO_ReadInputDataBit(COL_PORT, COL_3);
-    key_4 = GPIO_ReadInputDataBit(COL_PORT, COL_4);
-
-    if (key_1 == Bit_RESET)
-    {
-        key_value = 0;
-    }
-    if (key_2 == Bit_RESET)
-    {
-        key_value = 1;
-    }
-    if (key_3 == Bit_RESET)
-    {
-        key_value = 2;
-    }
-    if (key_4 == Bit_RESET)
-    {
-        key_value = 3;
-    }
+   
 
     // ????? (ROW_2=0, ROW_1,3,4=1)
     GPIO_ResetBits(ROW_PORT, ROW_2);
@@ -103,7 +79,31 @@ int KEY_read(void)
     {
         key_value = 7;
     }
+ // ????? (ROW_1=0, ROW_2,3,4=1)
+    GPIO_ResetBits(ROW_PORT, ROW_1);
+    GPIO_SetBits(ROW_PORT, ROW_2 | ROW_3 | ROW_4);
+    
+    key_1 = GPIO_ReadInputDataBit(COL_PORT, COL_1);
+    key_2 = GPIO_ReadInputDataBit(COL_PORT, COL_2);
+    key_3 = GPIO_ReadInputDataBit(COL_PORT, COL_3);
+    key_4 = GPIO_ReadInputDataBit(COL_PORT, COL_4);
 
+    if (key_1 == Bit_RESET)
+    {
+        key_value = 0;
+    }
+    if (key_2 == Bit_RESET)
+    {
+        key_value = 1;
+    }
+    if (key_3 == Bit_RESET)
+    {
+        key_value = 2;
+    }
+    if (key_4 == Bit_RESET)
+    {
+        key_value = 3;
+    }
     // ????? (ROW_3=0, ROW_1,2,4=1)
     GPIO_ResetBits(ROW_PORT, ROW_3);
     GPIO_SetBits(ROW_PORT, ROW_1 | ROW_2 | ROW_4);
